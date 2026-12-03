@@ -1,30 +1,28 @@
 package game;
 
+// =========================================================
+// 2. 플레이어 (핸드폰 화면 내부 기준 이동 + 점프)
+// =========================================================
 public class Player {
-    private double x;
-    private double y;
-    private double vx;
-    private double vy;
+    public double x;
+    public double y;
+    public double vx;
+    public double vy;
     private final int radius = 8;
 
     private boolean followMouse = true;
-    private double targetMouseX;
+    public double targetMouseX;
 
-    private final double gravity = 1480.0;
-    private final double jumpVelocity = -630.0;
-    private final double moveSpeed = 330.0;
+    // 3000m / 6700m / 9000m 목표 고도에 맞춘 경쾌한 점프 물리
+    private final double gravity = 1520.0;
+    private final double jumpVelocity = -740.0;
+    private final double moveSpeed = 350.0;
 
     public Player(double startX, double startY) {
-        resetPosition(startX, startY);
-    }
-
-    public void resetPosition(double startX, double startY) {
         this.x = startX;
         this.y = startY;
-        this.vx = 0.0;
-        this.vy = jumpVelocity;
         this.targetMouseX = startX;
-        this.followMouse = true;
+        this.vy = jumpVelocity;
     }
 
     public void setMouseX(double phoneLocalMouseX) {
@@ -54,7 +52,7 @@ public class Player {
             x += vx * dt;
         } else if (followMouse) {
             double diff = targetMouseX - x;
-            vx = diff * 14.0;
+            vx = diff * 14.5;
             x += vx * dt;
         } else {
             vx = 0;

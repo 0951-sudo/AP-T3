@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import patrol.ProfessorType;
 
+// =========================================================
+// 3. 안전 경로 보장 간단한 네모 발판 생성기
+// =========================================================
 public class PlatformGenerator {
     private final int phoneScreenWidth;
     private final int usableLeft = 10;
@@ -33,11 +36,11 @@ public class PlatformGenerator {
         List<Platform> created = new ArrayList<>();
         double difficulty = calculateDifficulty(altitude);
 
-        int minGapY = (int) Math.round(42 + difficulty * 10);
-        int maxSafeGapY = (int) Math.max(minGapY + 10, Math.min(maxJumpHeight * 0.72, 74 + difficulty * 24));
+        int minGapY = (int) Math.round(48 + difficulty * 14);
+        int maxSafeGapY = (int) Math.max(minGapY + 12, Math.min(maxJumpHeight * 0.72, 86 + difficulty * 28));
 
-        double flightTime = Math.sqrt(2.0 * Math.max(40, maxSafeGapY) / 1480.0) * 1.45;
-        double maxSafeDeltaX = Math.max(105.0, Math.min(220.0, 185.0 * flightTime * 2.1));
+        double flightTime = Math.sqrt(2.0 * Math.max(45, maxSafeGapY) / 1520.0) * 1.45;
+        double maxSafeDeltaX = Math.max(110.0, Math.min(220.0, 190.0 * flightTime * 2.1));
 
         double prevCenterX = phoneScreenWidth * 0.5;
 

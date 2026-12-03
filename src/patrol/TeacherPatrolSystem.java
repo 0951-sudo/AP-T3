@@ -1,18 +1,14 @@
 package patrol;
 
 import audio.SoundEngine;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.Graphics2D;
-import java.awt.Polygon;
+import java.awt.*;
 
 public class TeacherPatrolSystem {
     private ProfessorType selectedProf = ProfessorType.KIM_YONGMAN;
     private PatrolState state = PatrolState.WRITING_BOARD;
     private double timer = 0.0;
-    private double nextTurnDelay = 8.5;
-    private double warningDuration = 3.2;
+    private double nextTurnDelay = 5.5;
+    private double warningDuration = 2.4;
     private double lookDuration = 2.0;
     private double turnGauge = 0.0;
     private double warningTickAccum = 0.0;
@@ -32,15 +28,36 @@ public class TeacherPatrolSystem {
         return selectedProf;
     }
 
+    private double rollNextTurnDelay(double difficulty) {
+        double base = (7.2 - difficulty * 1.4) + Math.random() * 2.2;
+        return Math.max(2.6, base * selectedProf.delayFactor);
+    }
+
     public void reset() {
         state = PatrolState.WRITING_BOARD;
         timer = 0.0;
-        nextTurnDelay = (7.5 + Math.random() * 3.5) * selectedProf.delayFactor;
+        warningDuration = 2.4;
+        lookDuration = 2.0;
+        nextTurnDelay = rollNextTurnDelay(0.0);
         turnGauge = 0.0;
         warningTickAccum = 0.0;
         caughtThisCycle = false;
         dodgedThisCycle = false;
         dodgeCount = 0;
+        statusBanner = "";
+        bannerTimer = 0.0;
+    }
+
+    public void resetCycleKeepingScore() {
+        state = PatrolState.WRITING_BOARD;
+        timer = 0.0;
+        warningDuration = 2.4;
+        lookDuration = 2.0;
+        nextTurnDelay = rollNextTurnDelay(0.0);
+        turnGauge = 0.0;
+        warningTickAccum = 0.0;
+        caughtThisCycle = false;
+        dodgedThisCycle = false;
         statusBanner = "";
         bannerTimer = 0.0;
     }
@@ -55,6 +72,9 @@ public class TeacherPatrolSystem {
             }
         }
 
+        if (warningDuration <= 0.1) warningDuration = 1.5;
+        if (lookDuration <= 0.1) lookDuration = 1.5;
+
         timer += dt;
 
         switch (state) {
@@ -66,7 +86,7 @@ public class TeacherPatrolSystem {
                     warningTickAccum = 0.0;
                     caughtThisCycle = false;
                     dodgedThisCycle = false;
-                    warningDuration = Math.max(1.8, (3.4 - difficulty * 0.8) * selectedProf.warningFactor);
+                    warningDuration = Math.max(1.35, (3.1 - difficulty * 0.7) * selectedProf.warningFactor);
                     SoundEngine.playWarningTick();
                 }
                 break;
@@ -74,7 +94,7 @@ public class TeacherPatrolSystem {
             case ABOUT_TO_TURN:
                 turnGauge = Math.min(1.0, timer / warningDuration);
                 warningTickAccum += dt;
-                if (warningTickAccum >= 0.75) {
+                if (warningTickAccum >= 0.65) {
                     warningTickAccum = 0.0;
                     SoundEngine.playWarningTick();
                 }
@@ -107,7 +127,9 @@ public class TeacherPatrolSystem {
                     state = PatrolState.WRITING_BOARD;
                     timer = 0.0;
                     turnGauge = 0.0;
-                    nextTurnDelay = Math.max(5.5, ((10.0 - difficulty * 2.0) + Math.random() * 3.0) * selectedProf.delayFactor);
+                    caughtThisCycle = false;
+                    dodgedThisCycle = false;
+                    nextTurnDelay = rollNextTurnDelay(difficulty);
                 }
                 break;
         }

@@ -1,7 +1,6 @@
 package ui;
 
-import java.awt.Color;
-import java.awt.Graphics2D;
+import java.awt.*;
 
 public class BreakShard {
     double x;

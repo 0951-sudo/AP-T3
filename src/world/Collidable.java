@@ -1,11 +1,13 @@
 package world;
 
 import game.Player;
-import java.awt.Graphics2D;
-import java.awt.Rectangle;
+import java.awt.*;
 import java.util.List;
 import ui.BreakShard;
 
+// =========================================================
+// 1. 간단한 네모 발판 & 깨짐 파편 연출
+// =========================================================
 public interface Collidable {
     Rectangle getBounds();
     boolean isDestroyed();

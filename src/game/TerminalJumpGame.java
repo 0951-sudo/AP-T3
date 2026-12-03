@@ -1,7 +1,6 @@
 package game;
 
-import javax.swing.JFrame;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 import ui.GamePanel;
 
 public class TerminalJumpGame extends JFrame {

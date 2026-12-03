@@ -1,12 +1,12 @@
 package patrol;
 
-import java.awt.Color;
+import java.awt.*;
 
 public enum ProfessorType {
     KIM_YONGMAN(
             1,
             "쉬움",
-            3000.0,
+            350.0,
             "김용만 교수님",
             "[1단계 · 쉬움] 컴퓨터그래픽디자인",
             "컴퓨터그래픽디자인",
@@ -15,9 +15,9 @@ public enum ProfessorType {
             new Color(85, 68, 110),
             new Color(30, 28, 32),
             new Color(55, 145, 185),
-            1.45,
-            1.40,
-            -0.55,
+            0.68,
+            0.72,
+            -0.35,
             false,
             true,
             new Color(18, 18, 20),
@@ -27,7 +27,7 @@ public enum ProfessorType {
     KIM_YEONJUN(
             2,
             "중간",
-            6700.0,
+            800.0,
             "김연준 교수님",
             "[2단계 · 중간] 자료구조및알고리즘",
             "자료구조및알고리즘",
@@ -36,9 +36,9 @@ public enum ProfessorType {
             new Color(65, 88, 120),
             new Color(34, 36, 42),
             new Color(175, 55, 65),
-            1.15,
-            1.15,
-            -0.20,
+            0.62,
+            0.68,
+            -0.15,
             true,
             true,
             new Color(155, 162, 172),
@@ -48,7 +48,7 @@ public enum ProfessorType {
     MOON_JIYOUNG(
             3,
             "어려움",
-            9000.0,
+            1200.0,
             "문지영 교수님",
             "[3단계 · 어려움] 고급프로그래밍",
             "고급프로그래밍",
@@ -57,8 +57,8 @@ public enum ProfessorType {
             new Color(74, 112, 92),
             new Color(45, 36, 42),
             new Color(210, 145, 55),
-            0.95,
-            0.95,
+            0.85,
+            0.88,
             0.25,
             false,
             false,

@@ -1,9 +1,10 @@
 package audio;
 
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.SourceDataLine;
+import javax.sound.sampled.*;
 
+// =========================================================
+// 0. 효과음 합성기 (외부 wav 파일 없이 Java 기본 사운드 API 사용)
+// =========================================================
 public class SoundEngine {
     private static boolean muted = false;
 
