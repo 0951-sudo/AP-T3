@@ -1,4 +1,7 @@
-package patrol;
+package world;
 
-public class PlatformType {
+public enum PlatformType {
+    NORMAL,
+    FRAGILE,
+    TIMED
 }
