@@ -5,6 +5,7 @@ import game.Player;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.List;
+import ui.BreakShard;
 
 public class TimedPlatform extends Platform {
     private final double maxDuration;

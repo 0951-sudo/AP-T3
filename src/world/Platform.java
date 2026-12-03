@@ -5,50 +5,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.List;
-
-class BreakShard {
-    double x;
-    double y;
-    double vx;
-    double vy;
-    int size;
-    Color color;
-    double life;
-    final double maxLife = 0.55;
-
-    BreakShard(double x, double y, double vx, double vy, int size, Color color) {
-        this.x = x;
-        this.y = y;
-        this.vx = vx;
-        this.vy = vy;
-        this.size = size;
-        this.color = color;
-        this.life = maxLife;
-    }
-
-    void update(double dt) {
-        life -= dt;
-        vy += 980.0 * dt;
-        x += vx * dt;
-        y += vy * dt;
-    }
-
-    boolean isExpired() {
-        return life <= 0.0;
-    }
-
-    void draw(Graphics2D g2, int offsetX, int offsetY, int cameraY) {
-        if (isExpired()) return;
-        float alpha = (float) Math.max(0.0, Math.min(1.0, life / maxLife));
-        int drawX = offsetX + (int) Math.round(x);
-        int drawY = offsetY + (int) Math.round(y - cameraY);
-
-        g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), (int) (alpha * 235)));
-        g2.fillRect(drawX, drawY, size, size);
-        g2.setColor(new Color(255, 255, 255, (int) (alpha * 140)));
-        g2.drawRect(drawX, drawY, size, size);
-    }
-}
+import ui.BreakShard;
 
 public abstract class Platform implements Collidable {
     protected final PlatformType type;

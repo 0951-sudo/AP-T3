@@ -4,6 +4,7 @@ import game.Player;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.List;
+import ui.BreakShard;
 
 public interface Collidable {
     Rectangle getBounds();

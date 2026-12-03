@@ -6,6 +6,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.List;
+import ui.BreakShard;
 
 public class FragilePlatform extends Platform {
     public FragilePlatform(double x, double y, int width, int height) {

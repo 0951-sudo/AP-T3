@@ -15,10 +15,16 @@ public class Player {
     private final double moveSpeed = 330.0;
 
     public Player(double startX, double startY) {
+        resetPosition(startX, startY);
+    }
+
+    public void resetPosition(double startX, double startY) {
         this.x = startX;
         this.y = startY;
-        this.targetMouseX = startX;
+        this.vx = 0.0;
         this.vy = jumpVelocity;
+        this.targetMouseX = startX;
+        this.followMouse = true;
     }
 
     public void setMouseX(double phoneLocalMouseX) {
@@ -32,19 +38,6 @@ public class Player {
 
     public void jump() {
         this.vy = jumpVelocity;
-    }
-
-    public void resetState(double startX, double startY) {
-        this.x = startX;
-        this.y = startY;
-        this.vx = 0.0;
-        this.targetMouseX = startX;
-        this.followMouse = true;
-        jump();
-    }
-
-    public void setY(double y) {
-        this.y = y;
     }
 
     public double getMaxJumpHeight() {

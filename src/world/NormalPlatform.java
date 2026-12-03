@@ -5,6 +5,7 @@ import game.Player;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.List;
+import ui.BreakShard;
 
 public class NormalPlatform extends Platform {
     public NormalPlatform(double x, double y, int width, int height) {
