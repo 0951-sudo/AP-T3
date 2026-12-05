@@ -4,9 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import patrol.ProfessorType;
 
-// =========================================================
-// 3. 안전 경로 보장 간단한 네모 발판 생성기
-// =========================================================
 public class PlatformGenerator {
     private final int phoneScreenWidth;
     private final int usableLeft = 10;

@@ -17,9 +17,7 @@ import world.NormalPlatform;
 import world.Platform;
 import world.PlatformGenerator;
 
-// =========================================================
-// 5. 쉬움 -> 중간 -> 어려움 진행 & 교수 등록 페이지 -> 강의 종료 화면
-// =========================================================
+
 public class GamePanel extends JPanel implements Runnable {
     enum PostClearPhase {
         NONE,
@@ -315,7 +313,6 @@ public class GamePanel extends JPanel implements Runnable {
                     return;
                 }
 
-                // [R] 키: 게임 오버나 클리어 상태라면 언제든 즉시 1단계부터 완전 리셋 후 재시작
                 if (code == KeyEvent.VK_R && (gameOver || postClearPhase == PostClearPhase.TEACHING_COMPLETE)) {
                     restartFromBeginning();
                     return;
@@ -521,7 +518,6 @@ public class GamePanel extends JPanel implements Runnable {
         leftPressed = false;
         rightPressed = false;
 
-        // 단계 통과 시 교수님의 '음? 뒷자리 소리?!' 경고 상태가 남지 않도록 즉시 판서 자세로 초기화
         patrolSystem.resetCycleKeepingScore();
 
         stagePassHeadline = passedStageNum + "단계를 통과하였습니다!";
@@ -1261,9 +1257,7 @@ public class GamePanel extends JPanel implements Runnable {
         g2.drawString("Press [R] to restart from Stage 1", bx + 14, by + 138);
     }
 
-    // =========================================================
-    // 공부하는 척 화면 (외부 이미지 없이 과목별 강의 슬라이드 직접 렌더링)
-    // =========================================================
+
     private void drawPhoneWorkDisguiseScreen(Graphics2D g2) {
         ProfessorType prof = patrolSystem.getSelectedProf();
 
