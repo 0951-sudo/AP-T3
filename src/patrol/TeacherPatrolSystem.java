@@ -3,15 +3,18 @@ package patrol;
 import audio.SoundEngine;
 import java.awt.*;
 
-public class TeacherPatrolSystem {
-    private ProfessorType selectedProf = ProfessorType.KIM_YONGMAN;
-    private PatrolState state = PatrolState.WRITING_BOARD;
-    private double timer = 0.0;
-    private double nextTurnDelay = 5.5;
-    private double warningDuration = 2.4;
-    private double lookDuration = 2.0;
-    private double turnGauge = 0.0;
-    private double warningTickAccum = 0.0;
+public class TeacherPatrolSystem implements Runnable {
+
+    // ── 필드 ── [LLM 작성] ──────────────────────────────────
+    private ProfessorType selectedProf = ProfessorType.KIM_YONGMAN;   // 화면용 정보 (팀원 코드가 사용)
+    private PatrolState state = PatrolState.WRITING_BOARD;           // 지금 상태
+    private Thread patrolThread;                                      // 순찰 스레드
+
+    private long stateStartTime = 0;     // 지금 상태가 시작된 시각 (ms)
+    private long stateDuration = 1;      // 지금 상태가 이어질 시간 (ms)
+
+    private PatrolState lastSeenState = PatrolState.WRITING_BOARD;   // update()가 마지막으로 본 상태
+    private double warningTickAccum = 0.0;                           // 경고음 간격 재기
 
     private boolean caughtThisCycle = false;
     private boolean dodgedThisCycle = false;
@@ -20,6 +23,7 @@ public class TeacherPatrolSystem {
     private String statusBanner = "";
     private double bannerTimer = 0.0;
 
+    // ── 교수님 선택 ── [LLM 작성] ───────────────────────────
     public void setSelectedProf(ProfessorType prof) {
         this.selectedProf = prof;
     }
@@ -28,43 +32,79 @@ public class TeacherPatrolSystem {
         return selectedProf;
     }
 
-    private double rollNextTurnDelay(double difficulty) {
-        double base = (7.2 - difficulty * 1.4) + Math.random() * 2.2;
-        return Math.max(2.6, base * selectedProf.delayFactor);
+
+    private void startPatrol() {
+        stopPatrol();                                         // 예전 순찰은 먼저 멈추기
+        patrolThread = new Thread(this, "Patrol-Thread");
+        patrolThread.start();
     }
 
-    public void reset() {
-        state = PatrolState.WRITING_BOARD;
-        timer = 0.0;
-        warningDuration = 2.4;
-        lookDuration = 2.0;
-        nextTurnDelay = rollNextTurnDelay(0.0);
-        turnGauge = 0.0;
-        warningTickAccum = 0.0;
-        caughtThisCycle = false;
-        dodgedThisCycle = false;
+    private void stopPatrol() {
+        if (patrolThread != null) {
+            patrolThread.interrupt();
+        }
+    }
+
+
+    @Override
+    public void run() {
+        Professor p = Professor.ALL[selectedProf.stageNumber - 1];
+
+        try {
+            while (true) {
+                long wait = p.getMinInterval() + (long) (Math.random() * (p.getMaxInterval() - p.getMinInterval()));
+
+                changeState(PatrolState.WRITING_BOARD, wait);
+                Thread.sleep(wait);
+
+                changeState(PatrolState.ABOUT_TO_TURN, p.getWarningTime());
+                Thread.sleep(p.getWarningTime());
+
+
+                changeState(PatrolState.LOOKING_BACK, p.getLookingTime());
+                Thread.sleep(p.getLookingTime());
+            }
+        } catch (InterruptedException e) {
+        }
+    }
+
+    private synchronized void changeState(PatrolState newState, long duration) {
+        // 배우지 않은 부분 ─────────────────────────────────────
+        // [개념] Thread.currentThread(): 지금 이 코드를 실행 중인 스레드를 알려줘요.
+        // [활용] reset으로 새 순찰을 시작했는데, 멈추기 직전의 예전 순찰 스레드가
+        //        상태를 덮어쓰지 못하게 "지금 순찰 스레드가 맞을 때만" 바꾸도록 막아요.
+        if (Thread.currentThread() != patrolThread) {
+            return;
+        }
+        // ─────────────────────────────────────────────────────
+        state = newState;
+        stateStartTime = System.currentTimeMillis();
+        stateDuration = duration;
+    }
+
+
+    public synchronized void reset() {
         dodgeCount = 0;
-        statusBanner = "";
-        bannerTimer = 0.0;
+        resetCycleKeepingScore();
     }
 
-    public void resetCycleKeepingScore() {
+    // [LLM 작성] 다음 교수님으로 넘어갈 때: 피한 횟수만 남기고 초기화 후 순찰 다시 시작
+    public synchronized void resetCycleKeepingScore() {
         state = PatrolState.WRITING_BOARD;
-        timer = 0.0;
-        warningDuration = 2.4;
-        lookDuration = 2.0;
-        nextTurnDelay = rollNextTurnDelay(0.0);
-        turnGauge = 0.0;
+        lastSeenState = PatrolState.WRITING_BOARD;
+        stateStartTime = System.currentTimeMillis();
+        stateDuration = 1;
         warningTickAccum = 0.0;
         caughtThisCycle = false;
         dodgedThisCycle = false;
         statusBanner = "";
         bannerTimer = 0.0;
+        startPatrol();
     }
 
-    public boolean update(double dt, boolean isDisguised, double difficulty) {
-        boolean caughtGameOver = false;
-
+    // ── 매 프레임 확인 (팀원 게임 루프가 부름) ───────────────
+    public synchronized boolean update(double dt, boolean isDisguised, double difficulty) {
+        // [LLM 작성] 상단 문구는 잠깐만 보여주기 ──────────────────
         if (bannerTimer > 0) {
             bannerTimer -= dt;
             if (bannerTimer <= 0) {
@@ -72,71 +112,49 @@ public class TeacherPatrolSystem {
             }
         }
 
-        if (warningDuration <= 0.1) warningDuration = 1.5;
-        if (lookDuration <= 0.1) lookDuration = 1.5;
-
-        timer += dt;
-
-        switch (state) {
-            case WRITING_BOARD:
-                turnGauge = 0.0;
-                if (timer >= nextTurnDelay) {
-                    state = PatrolState.ABOUT_TO_TURN;
-                    timer = 0.0;
-                    warningTickAccum = 0.0;
-                    caughtThisCycle = false;
-                    dodgedThisCycle = false;
-                    warningDuration = Math.max(1.35, (3.1 - difficulty * 0.7) * selectedProf.warningFactor);
-                    SoundEngine.playWarningTick();
-                }
-                break;
-
-            case ABOUT_TO_TURN:
-                turnGauge = Math.min(1.0, timer / warningDuration);
-                warningTickAccum += dt;
-                if (warningTickAccum >= 0.65) {
-                    warningTickAccum = 0.0;
-                    SoundEngine.playWarningTick();
-                }
-
-                if (timer >= warningDuration) {
-                    state = PatrolState.LOOKING_BACK;
-                    timer = 0.0;
-                    turnGauge = 1.0;
-                    lookDuration = Math.max(1.4, 1.9 + selectedProf.extraLookSec + Math.random() * 0.5);
-                    SoundEngine.playTurnAroundAlert();
-                }
-                break;
-
-            case LOOKING_BACK:
-                turnGauge = 1.0;
-                if (!isDisguised && !caughtThisCycle) {
-                    caughtThisCycle = true;
-                    caughtGameOver = true;
-                    statusBanner = "[CAUGHT!] " + selectedProf.name + " spotted you!";
-                    bannerTimer = 4.0;
-                    SoundEngine.playCaught();
-                } else if (isDisguised && !caughtThisCycle && !dodgedThisCycle) {
-                    dodgedThisCycle = true;
-                    dodgeCount++;
-                    statusBanner = "[SAFE] " + selectedProf.name + " turned back to board! [B]";
-                    bannerTimer = 2.8;
-                }
-
-                if (timer >= lookDuration) {
-                    state = PatrolState.WRITING_BOARD;
-                    timer = 0.0;
-                    turnGauge = 0.0;
-                    caughtThisCycle = false;
-                    dodgedThisCycle = false;
-                    nextTurnDelay = rollNextTurnDelay(difficulty);
-                }
-                break;
+        // [LLM 작성] 상태가 막 바뀐 순간: 소리 내기 ────────────────
+        if (state != lastSeenState) {
+            if (state == PatrolState.ABOUT_TO_TURN) {
+                SoundEngine.playWarningTick();
+                warningTickAccum = 0.0;
+            } else if (state == PatrolState.LOOKING_BACK) {
+                SoundEngine.playTurnAroundAlert();
+                caughtThisCycle = false;
+                dodgedThisCycle = false;
+            }
+            lastSeenState = state;
         }
 
-        return caughtGameOver;
+        // [LLM 작성] 경고 중에는 0.65초마다 띡 ─────────────────────
+        if (state == PatrolState.ABOUT_TO_TURN) {
+            warningTickAccum += dt;
+            if (warningTickAccum >= 0.65) {
+                warningTickAccum = 0.0;
+                SoundEngine.playWarningTick();
+            }
+        }
+
+        // ── 뒤돌아봤을 때 판단 (직접 작성) ─────────────────────
+        if (state == PatrolState.LOOKING_BACK) {
+            if (!isDisguised && !caughtThisCycle) {
+                caughtThisCycle = true;
+                statusBanner = "[CAUGHT!] " + selectedProf.name + " spotted you!";
+                bannerTimer = 4.0;
+                SoundEngine.playCaught();
+                return true;
+            } else if (isDisguised && !caughtThisCycle && !dodgedThisCycle) {
+                dodgedThisCycle = true;
+                dodgeCount++;
+                statusBanner = "[SAFE] " + selectedProf.name + " turned back to board! [B]";
+                bannerTimer = 2.8;
+            }
+        }
+        return false;
     }
 
+    // ── 교수님 그리기 ──────────────────────────────────────
+    // 배우지 않은 부분 (Graphics2D 그리기) ─────────────────────
+    // 원래 코드 그대로예요. 상태(state)에 따라 다른 모습을 그립니다.
     public void drawTeacherAtBoard(Graphics2D g2, int tx, int ty, boolean isDisguised, double animTime) {
         g2.setColor(new Color(0, 0, 0, 95));
         g2.fillOval(tx - 34, ty + 186, 68, 15);
@@ -321,8 +339,29 @@ public class TeacherPatrolSystem {
         g2.drawString(text, bx + 11, by + 18);
     }
 
-    public PatrolState getState() { return state; }
-    public double getTurnGauge() { return turnGauge; }
-    public int getDodgeCount() { return dodgeCount; }
-    public String getStatusBanner() { return statusBanner; }
+    // ─────────────────────────────────────────────────────
+
+    public synchronized PatrolState getState() {
+        return state;
+    }
+
+    // [LLM 작성] 경고 게이지 0.0 ~ 1.0 (경고 중일 때만 차오름)
+    public synchronized double getTurnGauge() {
+        if (state == PatrolState.ABOUT_TO_TURN) {
+            double elapsed = System.currentTimeMillis() - stateStartTime;
+            return Math.min(1.0, elapsed / stateDuration);
+        } else if (state == PatrolState.LOOKING_BACK) {
+            return 1.0;
+        }
+        return 0.0;
+    }
+
+    public synchronized int getDodgeCount() {
+        return dodgeCount;
+    }
+
+    // [LLM 작성]
+    public synchronized String getStatusBanner() {
+        return statusBanner;
+    }
 }

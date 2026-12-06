@@ -15,9 +15,6 @@ public enum ProfessorType {
             new Color(85, 68, 110),
             new Color(30, 28, 32),
             new Color(55, 145, 185),
-            0.68,
-            0.72,
-            -0.35,
             false,
             true,
             new Color(18, 18, 20),
@@ -36,9 +33,6 @@ public enum ProfessorType {
             new Color(65, 88, 120),
             new Color(34, 36, 42),
             new Color(175, 55, 65),
-            0.62,
-            0.68,
-            -0.15,
             true,
             true,
             new Color(155, 162, 172),
@@ -57,9 +51,6 @@ public enum ProfessorType {
             new Color(74, 112, 92),
             new Color(45, 36, 42),
             new Color(210, 145, 55),
-            0.85,
-            0.88,
-            0.25,
             false,
             false,
             new Color(60, 65, 72),
@@ -78,9 +69,6 @@ public enum ProfessorType {
     public final Color coatColor;
     public final Color hairColor;
     public final Color tieColor;
-    public final double delayFactor;
-    public final double warningFactor;
-    public final double extraLookSec;
     public final boolean slickBackHair;
     public final boolean wearsGlasses;
     public final Color glassesColor;
@@ -99,9 +87,6 @@ public enum ProfessorType {
             Color coatColor,
             Color hairColor,
             Color tieColor,
-            double delayFactor,
-            double warningFactor,
-            double extraLookSec,
             boolean slickBackHair,
             boolean wearsGlasses,
             Color glassesColor,
@@ -119,9 +104,6 @@ public enum ProfessorType {
         this.coatColor = coatColor;
         this.hairColor = hairColor;
         this.tieColor = tieColor;
-        this.delayFactor = delayFactor;
-        this.warningFactor = warningFactor;
-        this.extraLookSec = extraLookSec;
         this.slickBackHair = slickBackHair;
         this.wearsGlasses = wearsGlasses;
         this.glassesColor = glassesColor;
