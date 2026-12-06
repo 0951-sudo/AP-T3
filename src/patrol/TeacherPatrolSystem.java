@@ -3,34 +3,20 @@ package patrol;
 import audio.SoundEngine;
 import java.awt.*;
 
-/**
- * 교수님 순찰 시스템 (2단계)
- *  - 순찰 스레드: 판서 → sleep → 경고 → sleep → 뒤돌아봄 → sleep → 다시 판서 ... 반복
- *  - 게임 루프(팀원 코드)는 매 프레임 update()를 불러서 "들켰는지"만 확인
- *  - 두 스레드가 state를 같이 쓰니까 synchronized로 보호
- *
- * ※ 팀원 코드가 부르는 메서드 이름(update, reset, getState ...)은 절대 바꾸지 마세요.
- *
- * 표시 규칙
- *   ____ / TODO        : 직접 작성 (수업에서 배운 부분)
- *   // [LLM 작성]       : 배운 문법이지만 분량 때문에 미리 채운 부분
- *   // 배우지 않은 부분  : 수업에서 배우지 않은 부분
- */
 
-// TODO 1: 이 클래스가 스레드로 실행될 수 있게 인터페이스를 구현하세요.
-//   (힌트: 13주차. 스레드가 할 일을 run()에 적는 인터페이스. JPanel처럼 이미 상속받는 게 없어도 이 방식을 써요.)
+
 public class TeacherPatrolSystem implements Runnable {
 
     // ── 필드 ── [LLM 작성] ──────────────────────────────────
-    private ProfessorType selectedProf = ProfessorType.KIM_YONGMAN;   // 화면용 정보 (팀원 코드가 사용)
-    private PatrolState state = PatrolState.WRITING_BOARD;           // 지금 상태
-    private Thread patrolThread;                                      // 순찰 스레드
+    private ProfessorType selectedProf = ProfessorType.KIM_YONGMAN;
+    private PatrolState state = PatrolState.WRITING_BOARD;
+    private Thread patrolThread;
 
-    private long stateStartTime = 0;     // 지금 상태가 시작된 시각 (ms)
-    private long stateDuration = 1;      // 지금 상태가 이어질 시간 (ms)
+    private long stateStartTime = 0;
+    private long stateDuration = 1;
 
-    private PatrolState lastSeenState = PatrolState.WRITING_BOARD;   // update()가 마지막으로 본 상태
-    private double warningTickAccum = 0.0;                           // 경고음 간격 재기
+    private PatrolState lastSeenState = PatrolState.WRITING_BOARD;
+    private double warningTickAccum = 0.0;
 
     private boolean caughtThisCycle = false;
     private boolean dodgedThisCycle = false;
@@ -56,20 +42,14 @@ public class TeacherPatrolSystem implements Runnable {
 
     // ── 순찰 스레드 시작 · 종료 ─────────────────────────────
     private void startPatrol() {
-        stopPatrol();                                         // 예전 순찰은 먼저 멈추기
+        stopPatrol();
 
-        // TODO 2: 순찰 스레드를 만들고 시작하세요. (2줄)
-        //   ① patrolThread에 새 Thread를 만들어 넣기. 실행할 대상은 이 객체(this), 스레드 이름은 "Patrol-Thread"
-        //      (힌트: new Thread(실행할 대상, "이름"))
-        //   ② 스레드 시작 (힌트: run()을 직접 부르면 안 되고, 시작 메서드를 불러야 새 스레드에서 돌아요)
         patrolThread = new Thread(this, "Patrol-Thread");
         patrolThread.start();
     }
 
     private void stopPatrol() {
         if (patrolThread != null) {
-            // TODO 3: 순찰 스레드에 "멈춰" 신호를 보내세요. (1줄)
-            //   (힌트: 13주차 스레드 안전 종료. sleep 중인 스레드에서 InterruptedException이 발생해요)
             patrolThread.interrupt();
         }
     }
@@ -77,42 +57,33 @@ public class TeacherPatrolSystem implements Runnable {
     // ── 순찰 스레드가 하는 일 ───────────────────────────────
     @Override
     public void run() {
-        // TODO 4-1: 지금 교수님의 시간 정보를 Professor.ALL 배열에서 꺼내세요.
-        //   (힌트: selectedProf.stageNumber는 1, 2, 3인데 배열 번호는 0, 1, 2부터 시작해요)
+
         Professor p = getProfessor();
 
         try {
             while (true) {
-                // TODO 4-2: 최소 간격 ~ 최대 간격 사이의 랜덤 대기 시간(ms)을 만드세요.
-                //   (힌트: Math.random()은 0.0 이상 1.0 미만.
-                //          최소 + (long) (Math.random() * (최대 - 최소))
-                //          getter: p.getMinInterval(), p.getMaxInterval())
                 long wait = p.getMinInterval() + (long) (Math.random() * (p.getMaxInterval() - p.getMinInterval()));
 
-                // 판서 중 → wait만큼 기다리기
                 changeState(PatrolState.WRITING_BOARD, wait);
-                // TODO 4-3: wait 밀리초 동안 멈추세요. (힌트: Thread.???(밀리초))
+
                 Thread.sleep(wait);
 
-                // 뒤돌기 직전(경고) → 경고 시간만큼 기다리기
+
                 changeState(PatrolState.ABOUT_TO_TURN, p.getWarningTime());
-                // TODO 4-4: 경고 시간 동안 멈추세요. (힌트: p.getWarningTime())
+
                 Thread.sleep(p.getWarningTime());
 
                 // 뒤돌아봄 → 쳐다보는 시간만큼 기다리기
                 changeState(PatrolState.LOOKING_BACK, p.getLookingTime());
-                // TODO 4-5: 쳐다보는 시간 동안 멈추세요. (힌트: p.getLookingTime())
                 Thread.sleep(p.getLookingTime());
             }
         } catch (InterruptedException e) {
-            // TODO 4-6: 위 catch 괄호에 sleep 중 interrupt되면 발생하는 예외 이름을 쓰세요.
-            //   (힌트: 11주차 일반 예외. Thread.sleep()이 던지는 예외)
             // reset 등으로 interrupt되면 반복문을 빠져나와 순찰 종료
         }
     }
 
-    // 상태 바꾸기: 순찰 스레드가 쓰고, 게임 루프가 읽으니까 동시에 접근하지 못하게 막아야 해요.
-    // TODO 5: 메서드 앞에 동기화 키워드를 쓰세요. (힌트: 13주차 공유 객체 문제)
+
+
     private synchronized void changeState(PatrolState newState, long duration) {
         // 배우지 않은 부분 ─────────────────────────────────────
         // [개념] Thread.currentThread(): 지금 이 코드를 실행 중인 스레드를 알려줘요.
@@ -181,7 +152,6 @@ public class TeacherPatrolSystem implements Runnable {
             }
         }
 
-        // ── 뒤돌아봤을 때 판단 (직접 작성) ─────────────────────
         if (state == PatrolState.LOOKING_BACK) {
             // TODO 7-1: "위장 안 했고, 이번에 아직 들킴 처리를 안 했으면" 조건을 쓰세요.
             //   (힌트: 3주차 논리 연산. 위장 안 함 = !isDisguised, 그리고 = &&)
@@ -394,8 +364,6 @@ public class TeacherPatrolSystem implements Runnable {
     // ─────────────────────────────────────────────────────
 
     // ── getter (팀원 코드가 읽어감) ─────────────────────────
-    // TODO 8: 지금 상태를 돌려주는 getter를 완성하세요.
-    //   (힌트: 다른 스레드가 바꾸는 값이니까 synchronized를 붙여 두었어요. return 한 줄)
     public synchronized PatrolState getState() {
         return state;
     }
